@@ -32,6 +32,37 @@ graph TD
     C -->|Create / Instantiate| Cr
 ```
 
+---
+
+## 🌐 Shared web assets (`DiGi.WebAPI/wwwroot`)
+
+`DiGi.WebAPI` owns the front-end files every DiGi web host shares; they are edited **only here**:
+
+| File | Content |
+|---|---|
+| `wwwroot/css/digi-web.css` | Base site shell (custom properties, body, buttons, cards, typography, tables, key-value tables, loaders, header/nav/footer, tooltip, text utilities, empty states) with the existing `gis-*` class names |
+| `wwwroot/js/json-tree.js` | JSON inspector (`JsonTree`, `shortTypeName`, `copyText`) |
+| `wwwroot/js/http-refusal.js` | Text of a refused request (`refusalMessage`) |
+
+A consumer (`DiGi.GIS.WebAPI.UI`, `DiGi.WebAPI.UI`, `DiGi.GLTF.WebAPI`) copies the folder into its own `wwwroot` at build
+time — the static-asset analogue of a `HintPath` reference — so an edit made in a copy is overwritten by the next build:
+
+```xml
+<Target Name="CopyDiGiWebAssets" BeforeTargets="Build">
+  <ItemGroup>
+    <DiGiWebAsset Include="$(ProjectDir)..\..\DiGi.WebAPI\DiGi.WebAPI\wwwroot\**\*.*" />
+  </ItemGroup>
+  <Copy SourceFiles="@(DiGiWebAsset)" DestinationFiles="@(DiGiWebAsset->'$(ProjectDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+</Target>
+```
+
+The library itself does not ship them: it stays `Microsoft.NET.Sdk` (no `Microsoft.NET.Sdk.Web`, no static web assets), so
+its build output is the dll alone. A site links `digi-web.css` before its own stylesheet.
+
+Reading uploaded JSON files: `Create.FormFileJsonNodesAsync(this IEnumerable<IFormFile>?, CancellationToken)` returns one
+`FormFileJsonNode` (`FileName`, `JsonNode`, `Error`) per file; a file that is not valid JSON carries
+`"<file name>: not valid JSON (line n, position m)"` and does not stop the others.
+
 ### 1. Data Models (Classes, Interfaces, Enums)
 * **Classes:** Place in the `/Classes` directory (Namespace: `[Project].Classes`). Keep them simple and lightweight (properties and basic constructors only). **Do NOT** put complex logic inside these classes.
 * **Interfaces:** Place in the `/Interfaces` directory (Namespace: `[Project].Interfaces`).

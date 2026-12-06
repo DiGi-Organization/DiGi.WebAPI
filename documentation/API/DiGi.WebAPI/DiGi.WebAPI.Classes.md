@@ -948,6 +948,90 @@ public string? Name { get; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.WebAPI.Classes.FormFileJsonNode'></a>
+
+## FormFileJsonNode Class
+
+The outcome of reading one uploaded file as JSON: the file name, the parsed node, or the reason it could not be parsed\.
+
+Produced by [FormFileJsonNodesAsync\(this IEnumerable&lt;IFormFile&gt;, CancellationToken\)](DiGi.WebAPI.md#DiGi.WebAPI.Create.FormFileJsonNodesAsync(thisSystem.Collections.Generic.IEnumerable_Microsoft.AspNetCore.Http.IFormFile_,System.Threading.CancellationToken) 'DiGi\.WebAPI\.Create\.FormFileJsonNodesAsync\(this System\.Collections\.Generic\.IEnumerable\<Microsoft\.AspNetCore\.Http\.IFormFile\>, System\.Threading\.CancellationToken\)'), one entry per uploaded file, so a host can report every file that failed and still use the others.
+
+```csharp
+public class FormFileJsonNode
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → FormFileJsonNode
+### Constructors
+
+<a name='DiGi.WebAPI.Classes.FormFileJsonNode.FormFileJsonNode(string,System.Text.Json.Nodes.JsonNode,string)'></a>
+
+## FormFileJsonNode\(string, JsonNode, string\) Constructor
+
+Initializes a new instance of the [FormFileJsonNode](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.FormFileJsonNode 'DiGi\.WebAPI\.Classes\.FormFileJsonNode') class\.
+
+```csharp
+public FormFileJsonNode(string? fileName, System.Text.Json.Nodes.JsonNode? jsonNode, string? error);
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Classes.FormFileJsonNode.FormFileJsonNode(string,System.Text.Json.Nodes.JsonNode,string).fileName'></a>
+
+`fileName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the uploaded file as sent by the client\.
+
+<a name='DiGi.WebAPI.Classes.FormFileJsonNode.FormFileJsonNode(string,System.Text.Json.Nodes.JsonNode,string).jsonNode'></a>
+
+`jsonNode` [System\.Text\.Json\.Nodes\.JsonNode](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonnode 'System\.Text\.Json\.Nodes\.JsonNode')
+
+The parsed JSON content, or null when the file could not be parsed or holds the JSON literal null\.
+
+<a name='DiGi.WebAPI.Classes.FormFileJsonNode.FormFileJsonNode(string,System.Text.Json.Nodes.JsonNode,string).error'></a>
+
+`error` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The reason the file could not be parsed, or null when it was parsed\.
+### Properties
+
+<a name='DiGi.WebAPI.Classes.FormFileJsonNode.Error'></a>
+
+## FormFileJsonNode\.Error Property
+
+Gets the reason the file could not be parsed, or null when it was parsed\.
+
+```csharp
+public string? Error { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.WebAPI.Classes.FormFileJsonNode.FileName'></a>
+
+## FormFileJsonNode\.FileName Property
+
+Gets the name of the uploaded file as sent by the client\.
+
+```csharp
+public string? FileName { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.WebAPI.Classes.FormFileJsonNode.JsonNode'></a>
+
+## FormFileJsonNode\.JsonNode Property
+
+Gets the parsed JSON content, or null when the file could not be parsed or holds the JSON literal null\.
+
+```csharp
+public System.Text.Json.Nodes.JsonNode? JsonNode { get; }
+```
+
+#### Property Value
+[System\.Text\.Json\.Nodes\.JsonNode](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonnode 'System\.Text\.Json\.Nodes\.JsonNode')
+
 <a name='DiGi.WebAPI.Classes.InformationController'></a>
 
 ## InformationController Class

@@ -121,6 +121,35 @@ The parameter descriptor to extract metadata from\.
 [EndpointParameterInformation](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.EndpointParameterInformation 'DiGi\.WebAPI\.Classes\.EndpointParameterInformation')  
 A new [EndpointParameterInformation\(this ParameterDescriptor\)](DiGi.WebAPI.md#DiGi.WebAPI.Create.EndpointParameterInformation(thisMicrosoft.AspNetCore.Mvc.Abstractions.ParameterDescriptor) 'DiGi\.WebAPI\.Create\.EndpointParameterInformation\(this Microsoft\.AspNetCore\.Mvc\.Abstractions\.ParameterDescriptor\)') instance, or null if the parameter descriptor is null\.
 
+<a name='DiGi.WebAPI.Create.FormFileJsonNodesAsync(thisSystem.Collections.Generic.IEnumerable_Microsoft.AspNetCore.Http.IFormFile_,System.Threading.CancellationToken)'></a>
+
+## Create\.FormFileJsonNodesAsync\(this IEnumerable\<IFormFile\>, CancellationToken\) Method
+
+Reads every uploaded file as JSON, one [FormFileJsonNode](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.FormFileJsonNode 'DiGi\.WebAPI\.Classes\.FormFileJsonNode') per file, in the order given\.
+
+A file that is not valid JSON does not stop the others: its entry carries [Error](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.FormFileJsonNode.Error 'DiGi\.WebAPI\.Classes\.FormFileJsonNode\.Error') = "<file name>: not valid JSON (line n, position m)", with the line and the byte position in that line counted from 1. A file that cannot be read at all carries "<file name>: could not be read". Null entries of [formFiles](DiGi.WebAPI.md#DiGi.WebAPI.Create.FormFileJsonNodesAsync(thisSystem.Collections.Generic.IEnumerable_Microsoft.AspNetCore.Http.IFormFile_,System.Threading.CancellationToken).formFiles 'DiGi\.WebAPI\.Create\.FormFileJsonNodesAsync\(this System\.Collections\.Generic\.IEnumerable\<Microsoft\.AspNetCore\.Http\.IFormFile\>, System\.Threading\.CancellationToken\)\.formFiles') are skipped.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.WebAPI.Classes.FormFileJsonNode>?> FormFileJsonNodesAsync(this System.Collections.Generic.IEnumerable<Microsoft.AspNetCore.Http.IFormFile>? formFiles, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Create.FormFileJsonNodesAsync(thisSystem.Collections.Generic.IEnumerable_Microsoft.AspNetCore.Http.IFormFile_,System.Threading.CancellationToken).formFiles'></a>
+
+`formFiles` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[Microsoft\.AspNetCore\.Http\.IFormFile](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.iformfile 'Microsoft\.AspNetCore\.Http\.IFormFile')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The uploaded files\.
+
+<a name='DiGi.WebAPI.Create.FormFileJsonNodesAsync(thisSystem.Collections.Generic.IEnumerable_Microsoft.AspNetCore.Http.IFormFile_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A token to cancel the operation; a requested cancellation is rethrown\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[FormFileJsonNode](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.FormFileJsonNode 'DiGi\.WebAPI\.Classes\.FormFileJsonNode')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+One entry per non\-null file, or null when [formFiles](DiGi.WebAPI.md#DiGi.WebAPI.Create.FormFileJsonNodesAsync(thisSystem.Collections.Generic.IEnumerable_Microsoft.AspNetCore.Http.IFormFile_,System.Threading.CancellationToken).formFiles 'DiGi\.WebAPI\.Create\.FormFileJsonNodesAsync\(this System\.Collections\.Generic\.IEnumerable\<Microsoft\.AspNetCore\.Http\.IFormFile\>, System\.Threading\.CancellationToken\)\.formFiles') is null\.
+
 <a name='DiGi.WebAPI.Create.PostResponse_T_(thisSystem.Net.Http.HttpContent,System.Threading.CancellationToken)'></a>
 
 ## Create\.PostResponse\<T\>\(this HttpContent, CancellationToken\) Method
