@@ -1,0 +1,21 @@
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace DiGi.WebAPI.Interfaces
+{
+    /// <summary>
+    /// Resolves a personal access token - the long-lived, revocable, scope-limited credential of a user - to the email of its owner.
+    /// <para>The user extension registers the implementation; an extension that accepts personal access tokens on a route takes it as an optional constructor argument, so a host without the user extension simply accepts none (deny by default). A personal access token is opaque, not a JWT: the session pipeline (<c>[Authorize]</c>) never accepts one, so a token can only reach the routes that ask for it here, for the scope they name.</para>
+    /// </summary>
+    public interface IAccessTokenValidator
+    {
+        /// <summary>
+        /// Resolves the personal access token in an <c>Authorization: Bearer</c> header to the email of its owner, for one scope.
+        /// </summary>
+        /// <param name="authorizationHeader">The value of the request's <c>Authorization</c> header, or null.</param>
+        /// <param name="scope">The scope the calling route requires; a token issued for another scope is refused.</param>
+        /// <param name="cancellationToken">The token that cancels the lookup.</param>
+        /// <returns>The owner's email, or null when the header holds no personal access token, or the token is unknown, expired, revoked or issued for another scope.</returns>
+        Task<string?> EmailAsync(string? authorizationHeader, string scope, CancellationToken cancellationToken = default);
+    }
+}

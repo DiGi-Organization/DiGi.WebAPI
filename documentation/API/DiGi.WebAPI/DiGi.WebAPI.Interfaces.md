@@ -3,6 +3,52 @@
 ## DiGi\.WebAPI\.Interfaces Namespace
 ### Interfaces
 
+<a name='DiGi.WebAPI.Interfaces.IAccessTokenValidator'></a>
+
+## IAccessTokenValidator Interface
+
+Resolves a personal access token \- the long\-lived, revocable, scope\-limited credential of a user \- to the email of its owner\.
+
+The user extension registers the implementation; an extension that accepts personal access tokens on a route takes it as an optional constructor argument, so a host without the user extension simply accepts none (deny by default). A personal access token is opaque, not a JWT: the session pipeline (`[Authorize]`) never accepts one, so a token can only reach the routes that ask for it here, for the scope they name.
+
+```csharp
+public interface IAccessTokenValidator
+```
+### Methods
+
+<a name='DiGi.WebAPI.Interfaces.IAccessTokenValidator.EmailAsync(string,string,System.Threading.CancellationToken)'></a>
+
+## IAccessTokenValidator\.EmailAsync\(string, string, CancellationToken\) Method
+
+Resolves the personal access token in an `Authorization: Bearer` header to the email of its owner, for one scope\.
+
+```csharp
+System.Threading.Tasks.Task<string?> EmailAsync(string? authorizationHeader, string scope, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Interfaces.IAccessTokenValidator.EmailAsync(string,string,System.Threading.CancellationToken).authorizationHeader'></a>
+
+`authorizationHeader` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The value of the request's `Authorization` header, or null\.
+
+<a name='DiGi.WebAPI.Interfaces.IAccessTokenValidator.EmailAsync(string,string,System.Threading.CancellationToken).scope'></a>
+
+`scope` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The scope the calling route requires; a token issued for another scope is refused\.
+
+<a name='DiGi.WebAPI.Interfaces.IAccessTokenValidator.EmailAsync(string,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the lookup\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The owner's email, or null when the header holds no personal access token, or the token is unknown, expired, revoked or issued for another scope\.
+
 <a name='DiGi.WebAPI.Interfaces.IWebAPIController'></a>
 
 ## IWebAPIController Interface
