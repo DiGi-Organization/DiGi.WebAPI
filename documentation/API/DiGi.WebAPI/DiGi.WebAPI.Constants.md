@@ -18,6 +18,21 @@ public static class AccessTokenScope
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → AccessTokenScope
 ### Fields
 
+<a name='DiGi.WebAPI.Constants.AccessTokenScope.NodeRead'></a>
+
+## AccessTokenScope\.NodeRead Field
+
+Read access to the caller's machines, their specification, fit, jobs and events, without events of severity `Security`; artifacts, map values, changed\-result overviews and every change of a setup stay session only\.
+
+The phase 1 read routes of the node protocol: `node/user/nodes`, `node/user/nodes/{id}/fit`, `node/user/packages`, `node/user/packages/{id}/fit`, `node/user/jobs`, `node/user/jobs/{id}`, `node/user/events` (DiGi.Node documentation 04 §6.1, D115).
+
+```csharp
+public const string NodeRead = "node.read";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead'></a>
 
 ## AccessTokenScope\.OrtoAreaRead Field
