@@ -35,6 +35,25 @@ The assembly to extract metadata from\.
 [AssemblyInformation](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.AssemblyInformation 'DiGi\.WebAPI\.Classes\.AssemblyInformation')  
 A new [AssemblyInformation\(this Assembly\)](DiGi.WebAPI.md#DiGi.WebAPI.Create.AssemblyInformation(thisSystem.Reflection.Assembly) 'DiGi\.WebAPI\.Create\.AssemblyInformation\(this System\.Reflection\.Assembly\)') instance, or null if the assembly is null\.
 
+<a name='DiGi.WebAPI.Create.ClientAddressOptions()'></a>
+
+## Create\.ClientAddressOptions\(\) Method
+
+Reads the deployment's trusted proxies and relays from
+[TrustedProxiesEnvironmentVariable](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.ClientAddress.TrustedProxiesEnvironmentVariable 'DiGi\.WebAPI\.Constants\.ClientAddress\.TrustedProxiesEnvironmentVariable') and
+[TrustedRelaysEnvironmentVariable](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.ClientAddress.TrustedRelaysEnvironmentVariable 'DiGi\.WebAPI\.Constants\.ClientAddress\.TrustedRelaysEnvironmentVariable') and creates the options the
+address rule \([ClientAddress\(this HttpContext, ClientAddressOptions\)](DiGi.WebAPI.md#DiGi.WebAPI.Query.ClientAddress(thisMicrosoft.AspNetCore.Http.HttpContext,DiGi.WebAPI.Classes.ClientAddressOptions) 'DiGi\.WebAPI\.Query\.ClientAddress\(this Microsoft\.AspNetCore\.Http\.HttpContext, DiGi\.WebAPI\.Classes\.ClientAddressOptions\)')\) counts requests against\. Each variable is a comma
+separated list of addresses; entries are trimmed and one that names no address is dropped, so a stray
+space or a typo neither opens nor closes a trust\.
+
+```csharp
+public static DiGi.WebAPI.Classes.ClientAddressOptions ClientAddressOptions();
+```
+
+#### Returns
+[ClientAddressOptions](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.ClientAddressOptions 'DiGi\.WebAPI\.Classes\.ClientAddressOptions')  
+A [ClientAddressOptions\(\)](DiGi.WebAPI.md#DiGi.WebAPI.Create.ClientAddressOptions() 'DiGi\.WebAPI\.Create\.ClientAddressOptions\(\)'); never null\. With a variable unset, empty or naming no usable address its list is null, which trusts nobody \- the default\.
+
 <a name='DiGi.WebAPI.Create.ControllerInformation(thisSystem.Reflection.TypeInfo)'></a>
 
 ## Create\.ControllerInformation\(this TypeInfo\) Method
@@ -493,6 +512,52 @@ public static class Query
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Query
 ### Methods
+
+<a name='DiGi.WebAPI.Query.ClientAddress(thisMicrosoft.AspNetCore.Http.HttpContext,DiGi.WebAPI.Classes.ClientAddressOptions)'></a>
+
+## Query\.ClientAddress\(this HttpContext, ClientAddressOptions\) Method
+
+The address a request is counted against, for every limit that is per address \(DiGi\-Organization/DiGi\.WebAPI\#9\)\.
+It is the rule moved out of `SignInAttemptLimiter` so that every extension shares one copy of a
+trust rule, in two steps, each trusting one header from one kind of peer only, so a caller cannot choose
+which counter it is counted against by sending a header: `CF-Connecting-IP` is read only when the
+request arrives from one of the peers named in
+[TrustedProxiesEnvironmentVariable](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.ClientAddress.TrustedProxiesEnvironmentVariable 'DiGi\.WebAPI\.Constants\.ClientAddress\.TrustedProxiesEnvironmentVariable') \- the reverse proxy in front of
+the service \- and [HeaderName](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.ClientAddress.HeaderName 'DiGi\.WebAPI\.Constants\.ClientAddress\.HeaderName') is read only when the address of that
+first step is one of [TrustedRelaysEnvironmentVariable](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.ClientAddress.TrustedRelaysEnvironmentVariable 'DiGi\.WebAPI\.Constants\.ClientAddress\.TrustedRelaysEnvironmentVariable') \- the web
+servers whose relay passes the browser's address on \(DiGi\-Organization/DiGi\.User\.WebAPI\.UI\#18\)\. The relay
+cannot use `CF-Connecting-IP` for that: Cloudflare refuses a request that already carries it\.
+
+First the address the request arrives from, or the `CF-Connecting-IP` it carries when it
+            arrives from a trusted proxy. Then, when that address is a trusted relay, the
+            [HeaderName](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.ClientAddress.HeaderName 'DiGi\.WebAPI\.Constants\.ClientAddress\.HeaderName') it carries - the browser the relay signed in for. A
+            header from any other peer, or one that does not name an address, is ignored, and the request is counted
+            against what the step before resolved. A trusted proxy is never taken as a relay: every public request
+            arrives from it, so it would let any caller choose its counter. The IPv4-mapped IPv6 form of an address
+            and its plain form are one key, so one host is counted against one counter.
+
+With nothing configured, which is the default, no header is ever read.
+
+```csharp
+public static string? ClientAddress(this Microsoft.AspNetCore.Http.HttpContext? httpContext, DiGi.WebAPI.Classes.ClientAddressOptions? clientAddressOptions);
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Query.ClientAddress(thisMicrosoft.AspNetCore.Http.HttpContext,DiGi.WebAPI.Classes.ClientAddressOptions).httpContext'></a>
+
+`httpContext` [Microsoft\.AspNetCore\.Http\.HttpContext](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httpcontext 'Microsoft\.AspNetCore\.Http\.HttpContext')
+
+The request\. This value can be null\.
+
+<a name='DiGi.WebAPI.Query.ClientAddress(thisMicrosoft.AspNetCore.Http.HttpContext,DiGi.WebAPI.Classes.ClientAddressOptions).clientAddressOptions'></a>
+
+`clientAddressOptions` [ClientAddressOptions](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.ClientAddressOptions 'DiGi\.WebAPI\.Classes\.ClientAddressOptions')
+
+The proxies and relays whose forwarded headers are accepted; null, or null or empty lists, trusts nobody\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The address to count against, or null when the request names none\.
 
 <a name='DiGi.WebAPI.Query.GetAsync_T_(thisSystem.Net.Http.HttpClient,string,DiGi.WebAPI.Classes.PostOptions)'></a>
 

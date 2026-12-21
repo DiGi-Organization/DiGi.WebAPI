@@ -159,6 +159,101 @@ public string? Version { get; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.WebAPI.Classes.ClientAddressOptions'></a>
+
+## ClientAddressOptions Class
+
+The two address sets of the rule that decides which address a request is counted against
+\([ClientAddress\(this HttpContext, ClientAddressOptions\)](DiGi.WebAPI.md#DiGi.WebAPI.Query.ClientAddress(thisMicrosoft.AspNetCore.Http.HttpContext,DiGi.WebAPI.Classes.ClientAddressOptions) 'DiGi\.WebAPI\.Query\.ClientAddress\(this Microsoft\.AspNetCore\.Http\.HttpContext, DiGi\.WebAPI\.Classes\.ClientAddressOptions\)')\): the peers whose `CF-Connecting-IP` header is accepted and the
+relays whose [HeaderName](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.ClientAddress.HeaderName 'DiGi\.WebAPI\.Constants\.ClientAddress\.HeaderName') is accepted\. They are settings of the
+deployment, read from the environment by [ClientAddressOptions\(\)](DiGi.WebAPI.md#DiGi.WebAPI.Create.ClientAddressOptions() 'DiGi\.WebAPI\.Create\.ClientAddressOptions\(\)')\.
+
+Null or empty trusts nobody, which is the default: with nothing configured no header is ever read and
+            every request is counted against the address it arrives from.
+
+```csharp
+public class ClientAddressOptions : DiGi.Core.Classes.SerializableOptions
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → [DiGi\.Core\.Classes\.SerializableOptions](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableoptions 'DiGi\.Core\.Classes\.SerializableOptions') → ClientAddressOptions
+### Constructors
+
+<a name='DiGi.WebAPI.Classes.ClientAddressOptions.ClientAddressOptions()'></a>
+
+## ClientAddressOptions\(\) Constructor
+
+Initializes a new instance of the [ClientAddressOptions](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.ClientAddressOptions 'DiGi\.WebAPI\.Classes\.ClientAddressOptions') class\. Nobody is trusted: both lists are null\.
+
+```csharp
+public ClientAddressOptions();
+```
+
+<a name='DiGi.WebAPI.Classes.ClientAddressOptions.ClientAddressOptions(DiGi.WebAPI.Classes.ClientAddressOptions)'></a>
+
+## ClientAddressOptions\(ClientAddressOptions\) Constructor
+
+Initializes a new instance of the [ClientAddressOptions](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.ClientAddressOptions 'DiGi\.WebAPI\.Classes\.ClientAddressOptions') class by copying from another instance\.
+
+```csharp
+public ClientAddressOptions(DiGi.WebAPI.Classes.ClientAddressOptions? clientAddressOptions);
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Classes.ClientAddressOptions.ClientAddressOptions(DiGi.WebAPI.Classes.ClientAddressOptions).clientAddressOptions'></a>
+
+`clientAddressOptions` [ClientAddressOptions](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.ClientAddressOptions 'DiGi\.WebAPI\.Classes\.ClientAddressOptions')
+
+The [ClientAddressOptions](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.ClientAddressOptions 'DiGi\.WebAPI\.Classes\.ClientAddressOptions') to copy from\.
+
+<a name='DiGi.WebAPI.Classes.ClientAddressOptions.ClientAddressOptions(System.Text.Json.Nodes.JsonObject)'></a>
+
+## ClientAddressOptions\(JsonObject\) Constructor
+
+Initializes a new instance of the [ClientAddressOptions](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.ClientAddressOptions 'DiGi\.WebAPI\.Classes\.ClientAddressOptions') class from a JSON object\.
+
+```csharp
+public ClientAddressOptions(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Classes.ClientAddressOptions.ClientAddressOptions(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to deserialize from\.
+### Properties
+
+<a name='DiGi.WebAPI.Classes.ClientAddressOptions.TrustedProxies'></a>
+
+## ClientAddressOptions\.TrustedProxies Property
+
+Gets or sets the peer addresses whose `CF-Connecting-IP` header is accepted \- the reverse proxy in
+front of the service, as its address appears in `Connection.RemoteIpAddress`\. Null or empty trusts
+nobody, which is the default; an entry that names no address is ignored\.
+
+```csharp
+public System.Collections.Generic.List<string>? TrustedProxies { get; set; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.WebAPI.Classes.ClientAddressOptions.TrustedRelays'></a>
+
+## ClientAddressOptions\.TrustedRelays Property
+
+Gets or sets the addresses, as the first step of [ClientAddress\(this HttpContext, ClientAddressOptions\)](DiGi.WebAPI.md#DiGi.WebAPI.Query.ClientAddress(thisMicrosoft.AspNetCore.Http.HttpContext,DiGi.WebAPI.Classes.ClientAddressOptions) 'DiGi\.WebAPI\.Query\.ClientAddress\(this Microsoft\.AspNetCore\.Http\.HttpContext, DiGi\.WebAPI\.Classes\.ClientAddressOptions\)') resolves them, whose
+[HeaderName](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.ClientAddress.HeaderName 'DiGi\.WebAPI\.Constants\.ClientAddress\.HeaderName') is accepted \- the web servers whose relay passes the
+browser's address on\. Null or empty trusts nobody, which is the default; an entry that names no address
+is ignored\. An address that is also a trusted proxy is never taken as a relay\.
+
+```csharp
+public System.Collections.Generic.List<string>? TrustedRelays { get; set; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
 <a name='DiGi.WebAPI.Classes.ControllerInformation'></a>
 
 ## ControllerInformation Class
