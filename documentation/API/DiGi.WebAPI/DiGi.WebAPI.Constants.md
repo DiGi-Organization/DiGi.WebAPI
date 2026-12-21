@@ -136,3 +136,29 @@ public const string WebAPI_Diagnostics = "WebAPI_Diagnostics.conf";
 
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.WebAPI.Constants.Session'></a>
+
+## Session Class
+
+Holds constants describing user sessions that every extension shares, such as how long a sign\-in counts as fresh\.
+
+```csharp
+public static class Session
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Session
+### Fields
+
+<a name='DiGi.WebAPI.Constants.Session.FreshMinutes'></a>
+
+## Session\.FreshMinutes Field
+
+How long after the password was entered a session counts as fresh, in minutes\. Changes that could hand the account's data or money to somebody else need a fresh session \([IsSessionFresh\(this ClaimsPrincipal, int, Nullable&lt;DateTimeOffset&gt;\)](DiGi.WebAPI.md#DiGi.WebAPI.Query.IsSessionFresh(thisSystem.Security.Claims.ClaimsPrincipal,int,System.Nullable_System.DateTimeOffset_) 'DiGi\.WebAPI\.Query\.IsSessionFresh\(this System\.Security\.Claims\.ClaimsPrincipal, int, System\.Nullable\<System\.DateTimeOffset\>\)')\)\. Moved here from `DiGi.User.WebAPI` so the extensions of the user web API can be used without referencing it \(DiGi\-Organization/DiGi\.Node\#6\)\.
+
+```csharp
+public const int FreshMinutes = 60;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
