@@ -162,3 +162,16 @@ public const int FreshMinutes = 60;
 
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.WebAPI.Constants.Session.ValidFromMemorySeconds'></a>
+
+## Session\.ValidFromMemorySeconds Field
+
+For how long a running host remembers when the sessions of an account became valid, in seconds \([SessionValidityStore](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.SessionValidityStore 'DiGi\.WebAPI\.Classes\.SessionValidityStore')\)\. A change made directly in the database is therefore seen within this time \(DiGi\-Organization/DiGi\.WebAPI\#7\)\.
+
+```csharp
+public const int ValidFromMemorySeconds = 60;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')

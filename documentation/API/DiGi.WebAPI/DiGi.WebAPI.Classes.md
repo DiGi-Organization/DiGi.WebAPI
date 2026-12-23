@@ -2097,6 +2097,167 @@ public System.TimeSpan Uptime { get; }
 #### Property Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.WebAPI.Classes.SessionValidityStore'></a>
+
+## SessionValidityStore Class
+
+Tells whether a session of an account has been ended: whether its token is older than the moment the sessions of the account became valid \(`users.sessions_valid_from`\), which a password change moves \(DiGi\-Organization/DiGi\.WebAPI\#7\)\.
+
+The value is read through [ISessionsValidFromProvider](DiGi.WebAPI.Interfaces.md#DiGi.WebAPI.Interfaces.ISessionsValidFromProvider 'DiGi\.WebAPI\.Interfaces\.ISessionsValidFromProvider') and remembered for at most [ValidFromMemorySeconds](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.Session.ValidFromMemorySeconds 'DiGi\.WebAPI\.Constants\.Session\.ValidFromMemorySeconds') seconds, per account, so a change made directly in the database is seen by a running host within that time. The memory is only a copy of the database, so a restart forgets nothing. The store writes nothing and does not end personal access tokens.
+
+A host registers it once, as a singleton, beside its provider, the same way as [TokenRevocationStore](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.TokenRevocationStore 'DiGi\.WebAPI\.Classes\.TokenRevocationStore').
+
+```csharp
+public sealed class SessionValidityStore
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → SessionValidityStore
+### Constructors
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.SessionValidityStore(DiGi.WebAPI.Interfaces.ISessionsValidFromProvider,System.TimeProvider)'></a>
+
+## SessionValidityStore\(ISessionsValidFromProvider, TimeProvider\) Constructor
+
+Initializes a new instance of the [SessionValidityStore](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.SessionValidityStore 'DiGi\.WebAPI\.Classes\.SessionValidityStore') class\.
+
+```csharp
+public SessionValidityStore(DiGi.WebAPI.Interfaces.ISessionsValidFromProvider? sessionsValidFromProvider, System.TimeProvider? timeProvider=null);
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.SessionValidityStore(DiGi.WebAPI.Interfaces.ISessionsValidFromProvider,System.TimeProvider).sessionsValidFromProvider'></a>
+
+`sessionsValidFromProvider` [ISessionsValidFromProvider](DiGi.WebAPI.Interfaces.md#DiGi.WebAPI.Interfaces.ISessionsValidFromProvider 'DiGi\.WebAPI\.Interfaces\.ISessionsValidFromProvider')
+
+The source of the value; null judges no session, so every check denies\.
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.SessionValidityStore(DiGi.WebAPI.Interfaces.ISessionsValidFromProvider,System.TimeProvider).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock the age of a remembered value is measured against; null uses [System\.TimeProvider\.System](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider.system 'System\.TimeProvider\.System')\.
+### Fields
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.entries'></a>
+
+## SessionValidityStore\.entries Field
+
+Stores what is remembered of each account, keyed by e\-mail exactly as the database matches it\. An entry that is not known only marks that the account was forgotten, so that a read started before cannot bring the old value back\.
+
+```csharp
+private readonly ConcurrentDictionary<string,(Nullable<DateTimeOffset> ValidFrom,long Timestamp,long Sequence,bool IsKnown)> entries;
+```
+
+#### Field Value
+[System\.Collections\.Concurrent\.ConcurrentDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.sequence'></a>
+
+## SessionValidityStore\.sequence Field
+
+Orders reads and forgets: the clock cannot, because two of them can fall on the same tick\.
+
+```csharp
+private long sequence;
+```
+
+#### Field Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.SweepThreshold'></a>
+
+## SessionValidityStore\.SweepThreshold Field
+
+The number of remembered accounts that, once exceeded, triggers a sweep of the entries too old to be used\.
+
+```csharp
+public const int SweepThreshold = 1024;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+### Properties
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.Count'></a>
+
+## SessionValidityStore\.Count Property
+
+Gets the number of accounts currently stored, including entries too old to be used and not yet swept\.
+
+```csharp
+public int Count { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+### Methods
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.Forget(string)'></a>
+
+## SessionValidityStore\.Forget\(string\) Method
+
+Drops what is remembered of an account, so that the next check reads the value again\.
+
+The host that changes a password calls it right after the change. Without it the sessions the change ended would pass for up to [ValidFromMemorySeconds](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.Session.ValidFromMemorySeconds 'DiGi\.WebAPI\.Constants\.Session\.ValidFromMemorySeconds') seconds more, because the request that made the change has just had the old value remembered.
+
+```csharp
+public void Forget(string? email);
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.Forget(string).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The e\-mail of the account; a null or whitespace one is ignored\.
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.SessionValidityAsync(string,System.Nullable_System.DateTimeOffset_,System.Threading.CancellationToken)'></a>
+
+## SessionValidityStore\.SessionValidityAsync\(string, Nullable\<DateTimeOffset\>, CancellationToken\) Method
+
+Checks a session of an account against the moment its sessions became valid\.
+
+Both times are compared in whole seconds, as a token carries them, and a token of exactly that second is accepted - so the token issued right after a password change is not refused by the change.
+
+A failed read answers [Unavailable](DiGi.WebAPI.Enums.md#DiGi.WebAPI.Enums.SessionValidity.Unavailable 'DiGi\.WebAPI\.Enums\.SessionValidity\.Unavailable'), is not remembered and is not replaced by an older value. Only [Valid](DiGi.WebAPI.Enums.md#DiGi.WebAPI.Enums.SessionValidity.Valid 'DiGi\.WebAPI\.Enums\.SessionValidity\.Valid') may be let through.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.WebAPI.Enums.SessionValidity> SessionValidityAsync(string? email, System.Nullable<System.DateTimeOffset> dateTimeOffset, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.SessionValidityAsync(string,System.Nullable_System.DateTimeOffset_,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The e\-mail of the account the token carries\.
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.SessionValidityAsync(string,System.Nullable_System.DateTimeOffset_,System.Threading.CancellationToken).dateTimeOffset'></a>
+
+`dateTimeOffset` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The time the token counts from, such as [IssuedAt\(this ClaimsPrincipal\)](DiGi.WebAPI.md#DiGi.WebAPI.Query.IssuedAt(thisSystem.Security.Claims.ClaimsPrincipal) 'DiGi\.WebAPI\.Query\.IssuedAt\(this System\.Security\.Claims\.ClaimsPrincipal\)')\.
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.SessionValidityAsync(string,System.Nullable_System.DateTimeOffset_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the lookup\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[SessionValidity](DiGi.WebAPI.Enums.md#DiGi.WebAPI.Enums.SessionValidity 'DiGi\.WebAPI\.Enums\.SessionValidity')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The finding; [Undefined](DiGi.WebAPI.Enums.md#DiGi.WebAPI.Enums.SessionValidity.Undefined 'DiGi\.WebAPI\.Enums\.SessionValidity\.Undefined') when there is no provider, no e\-mail or no time\.
+
+<a name='DiGi.WebAPI.Classes.SessionValidityStore.Sweep()'></a>
+
+## SessionValidityStore\.Sweep\(\) Method
+
+Removes every entry too old to be used, bounding the memory of the store by the accounts seen within that time\.
+
+```csharp
+private void Sweep();
+```
+
 <a name='DiGi.WebAPI.Classes.SystemInformation'></a>
 
 ## SystemInformation Class

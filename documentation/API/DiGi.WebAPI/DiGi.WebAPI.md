@@ -525,6 +525,19 @@ private const string AuthTimeClaimName = "auth_time";
 
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.WebAPI.Query.IssuedAtClaimName'></a>
+
+## Query\.IssuedAtClaimName Field
+
+The JWT registered claim `iat`, the time a token was issued\. Neither token handler renames it, so it has the one name\.
+
+```csharp
+private const string IssuedAtClaimName = "iat";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 ### Methods
 
 <a name='DiGi.WebAPI.Query.AuthenticatedAt(thisSystem.Security.Claims.ClaimsPrincipal)'></a>
@@ -703,6 +716,27 @@ The present time; null reads the clock\.
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 True when the sign\-in is recent enough\.
+
+<a name='DiGi.WebAPI.Query.IssuedAt(thisSystem.Security.Claims.ClaimsPrincipal)'></a>
+
+## Query\.IssuedAt\(this ClaimsPrincipal\) Method
+
+Reads when the token of a session was issued, from the `iat` claim of the validated token\. A refreshed session gets a new time here, unlike [AuthenticatedAt\(this ClaimsPrincipal\)](DiGi.WebAPI.md#DiGi.WebAPI.Query.AuthenticatedAt(thisSystem.Security.Claims.ClaimsPrincipal) 'DiGi\.WebAPI\.Query\.AuthenticatedAt\(this System\.Security\.Claims\.ClaimsPrincipal\)')\.
+
+```csharp
+public static System.Nullable<System.DateTimeOffset> IssuedAt(this System.Security.Claims.ClaimsPrincipal? claimsPrincipal);
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Query.IssuedAt(thisSystem.Security.Claims.ClaimsPrincipal).claimsPrincipal'></a>
+
+`claimsPrincipal` [System\.Security\.Claims\.ClaimsPrincipal](https://learn.microsoft.com/en-us/dotnet/api/system.security.claims.claimsprincipal 'System\.Security\.Claims\.ClaimsPrincipal')
+
+The identity the authentication middleware read from the token\.
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The time, or null when the token does not carry a readable one\.
 
 <a name='DiGi.WebAPI.Query.IsTransient(thisSystem.Net.HttpStatusCode)'></a>
 

@@ -49,6 +49,48 @@ The token that cancels the lookup\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The owner's email, or null when the header holds no personal access token, or the token is unknown, expired, revoked or issued for another scope\.
 
+<a name='DiGi.WebAPI.Interfaces.ISessionsValidFromProvider'></a>
+
+## ISessionsValidFromProvider Interface
+
+Reads from when the sessions of an account are valid \(`users.sessions_valid_from`\)\. It is the only way [SessionValidityStore](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.SessionValidityStore 'DiGi\.WebAPI\.Classes\.SessionValidityStore') gets the value: this library does not read the user database \(DiGi\-Organization/DiGi\.WebAPI\#7\)\.
+
+A host that keeps the accounts implements it and registers it beside the store.
+
+```csharp
+public interface ISessionsValidFromProvider
+```
+### Methods
+
+<a name='DiGi.WebAPI.Interfaces.ISessionsValidFromProvider.SessionsValidFromAsync(string,System.Threading.CancellationToken)'></a>
+
+## ISessionsValidFromProvider\.SessionsValidFromAsync\(string, CancellationToken\) Method
+
+Reads from when the sessions of one account are valid\.
+
+<b>Null means that no session is ended</b>: the account has no value, as one that never changed its password. An implementation that could not read the value - an unreachable database, or no connection data at all - has to <b>throw</b> instead, because a null would let every session of the account through.
+
+```csharp
+System.Threading.Tasks.Task<System.Nullable<System.DateTimeOffset>> SessionsValidFromAsync(string email, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Interfaces.ISessionsValidFromProvider.SessionsValidFromAsync(string,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The e\-mail of the account\.
+
+<a name='DiGi.WebAPI.Interfaces.ISessionsValidFromProvider.SessionsValidFromAsync(string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the lookup\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The moment a session of the account must not be older than, or null when no moment ends them\.
+
 <a name='DiGi.WebAPI.Interfaces.IWebAPIController'></a>
 
 ## IWebAPIController Interface
