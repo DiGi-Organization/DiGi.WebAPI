@@ -163,6 +163,19 @@ public const int FreshMinutes = 60;
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.WebAPI.Constants.Session.RevocationRetentionSeconds'></a>
+
+## Session\.RevocationRetentionSeconds Field
+
+For how long past the expiry of a revoked token its revocation is kept, in seconds \([TokenRevocationStore](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.TokenRevocationStore 'DiGi\.WebAPI\.Classes\.TokenRevocationStore')\)\. A lifetime check accepts an expired token within its clock skew, 300 seconds unless a host sets another, so a revocation dropped at the expiry would bring a logged out session back\. The minute on top covers the time between that check and the question to the store\. A validator that sets a longer skew has to stay below this value\.
+
+```csharp
+public const int RevocationRetentionSeconds = 360;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
 <a name='DiGi.WebAPI.Constants.Session.ValidFromMemorySeconds'></a>
 
 ## Session\.ValidFromMemorySeconds Field

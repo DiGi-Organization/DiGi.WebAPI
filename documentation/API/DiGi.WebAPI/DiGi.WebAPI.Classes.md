@@ -2554,9 +2554,10 @@ public int ThreadPoolAvailableWorkerThreads { get; }
 Tracks revoked JWT identifiers \(jti claims\) together with the expiration of the tokens that carry them,
 enabling server\-side session termination for otherwise stateless tokens\.
 
-Entries live at most as long as the token they revoke: expired entries are dropped by a lazy sweep
-            once the store grows past [SweepThreshold](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.TokenRevocationStore.SweepThreshold 'DiGi\.WebAPI\.Classes\.TokenRevocationStore\.SweepThreshold') entries, and are never reported as revoked by
-            [IsRevoked\(string\)](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.TokenRevocationStore.IsRevoked(string) 'DiGi\.WebAPI\.Classes\.TokenRevocationStore\.IsRevoked\(string\)') after their token has expired.
+Entries outlive the token they revoke by [RevocationRetentionSeconds](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.Session.RevocationRetentionSeconds 'DiGi\.WebAPI\.Constants\.Session\.RevocationRetentionSeconds'),
+            because a lifetime check still accepts an expired token within its clock skew. Past that they are dropped by
+            a lazy sweep once the store grows past [SweepThreshold](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.TokenRevocationStore.SweepThreshold 'DiGi\.WebAPI\.Classes\.TokenRevocationStore\.SweepThreshold') entries, and are never reported as revoked
+            by [IsRevoked\(string\)](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.TokenRevocationStore.IsRevoked(string) 'DiGi\.WebAPI\.Classes\.TokenRevocationStore\.IsRevoked\(string\)').
 
 ```csharp
 public sealed class TokenRevocationStore
@@ -2610,10 +2611,11 @@ public int Count { get; }
 
 ## TokenRevocationStore\.IsRevoked\(string\) Method
 
-Determines whether the token carrying the given JWT identifier \(jti claim\) has been revoked and has not yet expired\.
+Determines whether the token carrying the given JWT identifier \(jti claim\) has been revoked and could still be accepted\.
 
-A null or whitespace identifier returns false: a token without a jti claim cannot be revoked, and an
-            entry whose token has already expired is not reported as revoked, because lifetime validation rejects such a token regardless.
+A null or whitespace identifier returns false: a token without a jti claim cannot be revoked. An entry
+            is reported for [RevocationRetentionSeconds](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.Session.RevocationRetentionSeconds 'DiGi\.WebAPI\.Constants\.Session\.RevocationRetentionSeconds') past the expiry of its token; after
+            that lifetime validation rejects the token regardless.
 
 ```csharp
 public bool IsRevoked(string? jti);
@@ -2628,13 +2630,13 @@ The JWT identifier \(jti claim\) to check\.
 
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
-true if the identifier is revoked and the revoked token has not yet expired; otherwise, false\.
+true if the identifier is revoked and the revocation is still kept; otherwise, false\.
 
 <a name='DiGi.WebAPI.Classes.TokenRevocationStore.Revoke(string,System.DateTimeOffset)'></a>
 
 ## TokenRevocationStore\.Revoke\(string, DateTimeOffset\) Method
 
-Revokes the token carrying the given JWT identifier \(jti claim\) until the token expires naturally\.
+Revokes the token carrying the given JWT identifier \(jti claim\) for as long as the token can still be accepted\.
 
 Calling this for an already revoked identifier is a no-op that keeps the original entry. A null or
             whitespace identifier is ignored: a token without a jti claim cannot be represented in the store.
@@ -2654,13 +2656,13 @@ The JWT identifier \(jti claim\) of the token to revoke\.
 
 `expiresAt` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
 
-The expiration of the revoked token; the entry is irrelevant and removable after this instant\.
+The expiration of the revoked token; the entry is removable [RevocationRetentionSeconds](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.Session.RevocationRetentionSeconds 'DiGi\.WebAPI\.Constants\.Session\.RevocationRetentionSeconds') after this instant\.
 
 <a name='DiGi.WebAPI.Classes.TokenRevocationStore.SweepExpired()'></a>
 
 ## TokenRevocationStore\.SweepExpired\(\) Method
 
-Removes every stored entry whose token has already expired, bounding the memory of the store by the token lifetime\.
+Removes every stored entry that is past its retention, bounding the memory of the store by the token lifetime and [RevocationRetentionSeconds](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.Session.RevocationRetentionSeconds 'DiGi\.WebAPI\.Constants\.Session\.RevocationRetentionSeconds')\.
 
 ```csharp
 private void SweepExpired();

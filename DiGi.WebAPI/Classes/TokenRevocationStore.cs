@@ -7,9 +7,10 @@ namespace DiGi.WebAPI.Classes
     /// <summary>
     /// Tracks revoked JWT identifiers (jti claims) together with the expiration of the tokens that carry them,
     /// enabling server-side session termination for otherwise stateless tokens.
-    /// <para>Entries live at most as long as the token they revoke: expired entries are dropped by a lazy sweep
-    /// once the store grows past <see cref="SweepThreshold"/> entries, and are never reported as revoked by
-    /// <see cref="IsRevoked(string?)"/> after their token has expired.</para>
+    /// <para>Entries outlive the token they revoke by <see cref="Constants.Session.RevocationRetentionSeconds"/>,
+    /// because a lifetime check still accepts an expired token within its clock skew. Past that they are dropped by
+    /// a lazy sweep once the store grows past <see cref="SweepThreshold"/> entries, and are never reported as revoked
+    /// by <see cref="IsRevoked(string?)"/>.</para>
     /// </summary>
     public sealed class TokenRevocationStore
     {
@@ -35,12 +36,12 @@ namespace DiGi.WebAPI.Classes
         }
 
         /// <summary>
-        /// Revokes the token carrying the given JWT identifier (jti claim) until the token expires naturally.
+        /// Revokes the token carrying the given JWT identifier (jti claim) for as long as the token can still be accepted.
         /// <para>Calling this for an already revoked identifier is a no-op that keeps the original entry. A null or
         /// whitespace identifier is ignored: a token without a jti claim cannot be represented in the store.</para>
         /// </summary>
         /// <param name="jti">The JWT identifier (jti claim) of the token to revoke.</param>
-        /// <param name="expiresAt">The expiration of the revoked token; the entry is irrelevant and removable after this instant.</param>
+        /// <param name="expiresAt">The expiration of the revoked token; the entry is removable <see cref="Constants.Session.RevocationRetentionSeconds"/> after this instant.</param>
         public void Revoke(string? jti, DateTimeOffset expiresAt)
         {
             if (string.IsNullOrWhiteSpace(jti))
@@ -57,12 +58,13 @@ namespace DiGi.WebAPI.Classes
         }
 
         /// <summary>
-        /// Determines whether the token carrying the given JWT identifier (jti claim) has been revoked and has not yet expired.
-        /// <para>A null or whitespace identifier returns false: a token without a jti claim cannot be revoked, and an
-        /// entry whose token has already expired is not reported as revoked, because lifetime validation rejects such a token regardless.</para>
+        /// Determines whether the token carrying the given JWT identifier (jti claim) has been revoked and could still be accepted.
+        /// <para>A null or whitespace identifier returns false: a token without a jti claim cannot be revoked. An entry
+        /// is reported for <see cref="Constants.Session.RevocationRetentionSeconds"/> past the expiry of its token; after
+        /// that lifetime validation rejects the token regardless.</para>
         /// </summary>
         /// <param name="jti">The JWT identifier (jti claim) to check.</param>
-        /// <returns>true if the identifier is revoked and the revoked token has not yet expired; otherwise, false.</returns>
+        /// <returns>true if the identifier is revoked and the revocation is still kept; otherwise, false.</returns>
         public bool IsRevoked(string? jti)
         {
             if (string.IsNullOrWhiteSpace(jti))
@@ -72,7 +74,8 @@ namespace DiGi.WebAPI.Classes
 
             if (revocationExpiries.TryGetValue(jti, out DateTimeOffset expiresAt))
             {
-                if (expiresAt <= DateTimeOffset.UtcNow)
+                // Subtracted from the current time, not added to the expiry, which may be DateTimeOffset.MaxValue.
+                if (expiresAt <= DateTimeOffset.UtcNow.AddSeconds(-Constants.Session.RevocationRetentionSeconds))
                 {
                     revocationExpiries.TryRemove(jti, out _);
                     return false;
@@ -85,16 +88,16 @@ namespace DiGi.WebAPI.Classes
         }
 
         /// <summary>
-        /// Removes every stored entry whose token has already expired, bounding the memory of the store by the token lifetime.
+        /// Removes every stored entry that is past its retention, bounding the memory of the store by the token lifetime and <see cref="Constants.Session.RevocationRetentionSeconds"/>.
         /// </summary>
         private void SweepExpired()
         {
-            DateTimeOffset utcNow = DateTimeOffset.UtcNow;
+            DateTimeOffset dateTimeOffset_Retention = DateTimeOffset.UtcNow.AddSeconds(-Constants.Session.RevocationRetentionSeconds);
 
             List<string> jtis_Expired = [];
             foreach (KeyValuePair<string, DateTimeOffset> keyValuePair in revocationExpiries)
             {
-                if (keyValuePair.Value <= utcNow)
+                if (keyValuePair.Value <= dateTimeOffset_Retention)
                 {
                     jtis_Expired.Add(keyValuePair.Key);
                 }
