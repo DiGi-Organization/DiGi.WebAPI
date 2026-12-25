@@ -7,7 +7,7 @@
 
 ## IAccessTokenValidator Interface
 
-Resolves a personal access token \- the long\-lived, revocable, scope\-limited credential of a user \- to the email of its owner\.
+Resolves a personal access token \- the long\-lived, revocable, scope\-limited credential of a user \- to the email of its owner, or to the owner together with the token itself\.
 
 The user extension registers the implementation; an extension that accepts personal access tokens on a route takes it as an optional constructor argument, so a host without the user extension simply accepts none (deny by default). A personal access token is opaque, not a JWT: the session pipeline (`[Authorize]`) never accepts one, so a token can only reach the routes that ask for it here, for the scope they name.
 
@@ -48,6 +48,39 @@ The token that cancels the lookup\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The owner's email, or null when the header holds no personal access token, or the token is unknown, expired, revoked or issued for another scope\.
+
+<a name='DiGi.WebAPI.Interfaces.IAccessTokenValidator.IdentityAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,System.Threading.CancellationToken)'></a>
+
+## IAccessTokenValidator\.IdentityAsync\(string, IReadOnlyCollection\<string\>, CancellationToken\) Method
+
+Resolves the personal access token in an `Authorization: Bearer` header to its owner and to the token itself, for a route that takes more than one scope or that has to know which token called\.
+
+```csharp
+System.Threading.Tasks.Task<DiGi.WebAPI.Classes.AccessTokenIdentity?> IdentityAsync(string? authorizationHeader, System.Collections.Generic.IReadOnlyCollection<string> scopes, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Interfaces.IAccessTokenValidator.IdentityAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,System.Threading.CancellationToken).authorizationHeader'></a>
+
+`authorizationHeader` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The value of the request's `Authorization` header, or null\.
+
+<a name='DiGi.WebAPI.Interfaces.IAccessTokenValidator.IdentityAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,System.Threading.CancellationToken).scopes'></a>
+
+`scopes` [System\.Collections\.Generic\.IReadOnlyCollection&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')
+
+The scopes the calling route accepts; a token issued for none of them is refused\.
+
+<a name='DiGi.WebAPI.Interfaces.IAccessTokenValidator.IdentityAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the lookup\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[AccessTokenIdentity](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.AccessTokenIdentity 'DiGi\.WebAPI\.Classes\.AccessTokenIdentity')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The identity, or null when the header holds no personal access token, or the token is unknown, expired, revoked or issued for none of the accepted scopes\.
 
 <a name='DiGi.WebAPI.Interfaces.ISessionsValidFromProvider'></a>
 

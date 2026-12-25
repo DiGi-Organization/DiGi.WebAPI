@@ -3,6 +3,107 @@
 ## DiGi\.WebAPI\.Classes Namespace
 ### Classes
 
+<a name='DiGi.WebAPI.Classes.AccessTokenIdentity'></a>
+
+## AccessTokenIdentity Class
+
+Who a personal access token belongs to and what it is: the answer of [IdentityAsync\(string, IReadOnlyCollection&lt;string&gt;, CancellationToken\)](DiGi.WebAPI.Interfaces.md#DiGi.WebAPI.Interfaces.IAccessTokenValidator.IdentityAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,System.Threading.CancellationToken) 'DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator\.IdentityAsync\(string, System\.Collections\.Generic\.IReadOnlyCollection\<string\>, System\.Threading\.CancellationToken\)')\. It never holds the secret or its hash\.
+
+```csharp
+public sealed class AccessTokenIdentity
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → AccessTokenIdentity
+### Constructors
+
+<a name='DiGi.WebAPI.Classes.AccessTokenIdentity.AccessTokenIdentity(string,System.Guid,string,string)'></a>
+
+## AccessTokenIdentity\(string, Guid, string, string\) Constructor
+
+Initializes a new instance of the [AccessTokenIdentity](DiGi.WebAPI.Classes.md#DiGi.WebAPI.Classes.AccessTokenIdentity 'DiGi\.WebAPI\.Classes\.AccessTokenIdentity') class\.
+
+```csharp
+public AccessTokenIdentity(string email, System.Guid id, string? name, string scope);
+```
+#### Parameters
+
+<a name='DiGi.WebAPI.Classes.AccessTokenIdentity.AccessTokenIdentity(string,System.Guid,string,string).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the token's owner\.
+
+<a name='DiGi.WebAPI.Classes.AccessTokenIdentity.AccessTokenIdentity(string,System.Guid,string,string).id'></a>
+
+`id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The identifier of the token\.
+
+<a name='DiGi.WebAPI.Classes.AccessTokenIdentity.AccessTokenIdentity(string,System.Guid,string,string).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name its owner gave the token\.
+
+<a name='DiGi.WebAPI.Classes.AccessTokenIdentity.AccessTokenIdentity(string,System.Guid,string,string).scope'></a>
+
+`scope` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The scope the token was issued for\.
+### Properties
+
+<a name='DiGi.WebAPI.Classes.AccessTokenIdentity.Email'></a>
+
+## AccessTokenIdentity\.Email Property
+
+Gets the email of the token's owner\.
+
+```csharp
+public string Email { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.WebAPI.Classes.AccessTokenIdentity.Id'></a>
+
+## AccessTokenIdentity\.Id Property
+
+Gets the identifier of the token\.
+
+```csharp
+public System.Guid Id { get; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.WebAPI.Classes.AccessTokenIdentity.Name'></a>
+
+## AccessTokenIdentity\.Name Property
+
+Gets the name its owner gave the token\.
+
+```csharp
+public string? Name { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.WebAPI.Classes.AccessTokenIdentity.Scope'></a>
+
+## AccessTokenIdentity\.Scope Property
+
+Gets the scope the token was issued for, one of [AccessTokenScope](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.AccessTokenScope 'DiGi\.WebAPI\.Constants\.AccessTokenScope')\.
+
+```csharp
+public string Scope { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.WebAPI.Classes.AssemblyInformation'></a>
 
 ## AssemblyInformation Class

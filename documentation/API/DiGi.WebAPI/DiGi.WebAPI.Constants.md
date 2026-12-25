@@ -7,7 +7,7 @@
 
 ## AccessTokenScope Class
 
-The scopes a personal access token can be issued for \([IAccessTokenValidator](DiGi.WebAPI.Interfaces.md#DiGi.WebAPI.Interfaces.IAccessTokenValidator 'DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator')\)\. A route that accepts personal access tokens names exactly one of them; a token issued for any other scope is refused there\.
+The scopes a personal access token can be issued for \([IAccessTokenValidator](DiGi.WebAPI.Interfaces.md#DiGi.WebAPI.Interfaces.IAccessTokenValidator 'DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator')\)\. A token holds exactly one\. A route that accepts personal access tokens names the scopes it takes; a token issued for any other scope is refused there\.
 
 The values are stored with every token, so a scope is only ever added, never renamed.
 
@@ -28,6 +28,21 @@ The phase 1 read routes of the node protocol: `node/user/nodes`, `node/user/node
 
 ```csharp
 public const string NodeRead = "node.read";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.WebAPI.Constants.AccessTokenScope.NodeRun'></a>
+
+## AccessTokenScope\.NodeRun Field
+
+Everything [NodeRead](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.AccessTokenScope.NodeRead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRead') allows, and starting and cancelling the caller's jobs and workflows, asking for an estimate and stopping a run, each inside the account's AI permission rules \(DiGi\.Node documentation 04 §6\.1 and 19\)\.
+
+A route that takes it for what [NodeRead](DiGi.WebAPI.Constants.md#DiGi.WebAPI.Constants.AccessTokenScope.NodeRead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRead') allows names both scopes. A token of this scope lives at most 30 days.
+
+```csharp
+public const string NodeRun = "node.run";
 ```
 
 #### Field Value
